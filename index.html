@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sudoku</title>
+<meta name="description" content="Sudoku do grania na telefonie: notatki, kolorowanie kandydatów, gry z linku i kodu.">
+<meta name="theme-color" content="#e98bbd">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Lista gier -->
+<section id="v-list" class="view" hidden>
+  <header class="top brand">
+    <h1>Sudoku</h1>
+    <button class="icon" id="toSettings" aria-label="Ustawienia">⚙</button>
+  </header>
+  <div class="wrap">
+    <button class="big" id="toNew">+ Nowa gra</button>
+    <h2 class="sec" id="hOpen">W trakcie</h2>
+    <div class="cards" id="listOpen"></div>
+    <p class="empty" id="emptyOpen" hidden>Brak gier w trakcie. Stuknij „Nowa gra”.</p>
+    <h2 class="sec" id="hDone">Ukończone</h2>
+    <div class="cards" id="listDone"></div>
+  </div>
+</section>
+
+<!-- Nowa gra -->
+<section id="v-new" class="view" hidden>
+  <header class="top">
+    <button class="icon" data-back aria-label="Wróć">←</button>
+    <h1>Nowa gra</h1>
+  </header>
+  <div class="wrap">
+    <div class="panel">
+      <h2>Wklej kod lub link</h2>
+      <p>81 znaków (0 lub kropka to puste pole), link do gry albo siatka skopiowana z czatu.</p>
+      <textarea id="code" rows="4" autocomplete="off" spellcheck="false" placeholder="np. 000020500049307000…"></textarea>
+      <label class="lbl" for="newName">Nazwa (opcjonalnie)</label>
+      <input id="newName" type="text" autocomplete="off" placeholder="np. Gazeta, 22 grudnia">
+      <p class="err" id="codeErr" role="alert"></p>
+      <div class="row">
+        <button class="btn main" id="createCode">Utwórz grę</button>
+        <button class="btn" id="createAnyway" hidden>Utwórz mimo to</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Wpisz ręcznie</h2>
+      <p>Pusta siatka. Wpisujesz cyfry z łamigłówki, a potem „Gotowe, gram”.</p>
+      <button class="btn" id="createManual">Pusta siatka</button>
+    </div>
+    <div class="panel off">
+      <h2>Ze zdjęcia</h2>
+      <p>Odczyt zdjęcia w telefonie, bez internetu. Pojawi się w wersji 0.2.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Gra -->
+<section id="v-game" class="view paper" hidden>
+  <header class="top">
+    <button class="icon" data-back aria-label="Wróć do listy">←</button>
+    <h1 id="gName">Gra</h1>
+    <button class="icon" id="gMenu" aria-label="Więcej">⋯</button>
+  </header>
+  <div class="game">
+    <div id="grid" aria-label="Siatka sudoku"></div>
+    <div id="editBar" hidden><span>Poprawiasz cyfry łamigłówki.</span><button class="btn main" id="editDone">Gotowe, gram</button></div>
+    <p id="msg" role="status"></p>
+    <div id="pad"></div>
+    <div class="tools">
+      <button id="notes" aria-pressed="false"><span class="sw n9"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Notatki</button>
+      <button id="colors" aria-pressed="false"><span class="sw c4"><i class="A1"></i><i class="A2"></i><i class="B1"></i><i class="B2"></i></span>Kolory</button>
+      <button id="erase">Wymaż</button>
+      <button id="undo">Cofnij</button>
+    </div>
+    <div class="tools" id="colorBar" hidden>
+      <div class="pair" role="group" aria-label="Para A"><button class="swb A1" data-col="A1" aria-label="Zielony, para A"></button><button class="swb A2" data-col="A2" aria-label="Niebieski, para A"></button></div>
+      <div class="pair" role="group" aria-label="Para B"><button class="swb B1" data-col="B1" aria-label="Pomarańczowy, para B"></button><button class="swb B2" data-col="B2" aria-label="Fioletowy, para B"></button></div>
+      <button id="swap">Zamień kolory</button>
+      <button id="clearCol">Wyczyść kolory</button>
+    </div>
+  </div>
+</section>
+
+<!-- Ustawienia -->
+<section id="v-settings" class="view" hidden>
+  <header class="top">
+    <button class="icon" data-back aria-label="Wróć">←</button>
+    <h1>Ustawienia</h1>
+  </header>
+  <div class="wrap">
+    <div class="panel">
+      <h2>Kopia zapasowa</h2>
+      <p>Gry są tylko w tym telefonie. Kopia to plik, który możesz trzymać np. na Dysku Google.</p>
+      <div class="row">
+        <button class="btn main" id="backupSave">Zapisz kopię</button>
+        <button class="btn" id="backupLoad">Wczytaj kopię</button>
+      </div>
+      <input type="file" id="backupFile" accept=".json,application/json" hidden>
+      <p class="note" id="backupMsg" role="status"></p>
+    </div>
+    <div class="panel">
+      <h2>Co nowego</h2>
+      <div id="changes"></div>
+    </div>
+    <p class="note center" id="ver"></p>
+  </div>
+</section>
+
+<!-- Okna -->
+<dialog id="dlg">
+  <form method="dialog" id="dlgForm">
+    <h2 id="dlgTitle"></h2>
+    <div id="dlgBody"></div>
+    <div class="row end" id="dlgBtns"></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
