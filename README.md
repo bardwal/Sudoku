@@ -41,6 +41,8 @@ Czysty HTML/CSS/JavaScript, bez narzędzi do budowania. PWA (manifest + service 
 | `style.css` | wygląd |
 | `sw.js` | tryb offline i aktualizacje |
 | `manifest.webmanifest`, `icons/` | instalacja jako aplikacja |
+| `tools/grade.py` | generator i oceniacz łamigłówek (nie jest częścią aplikacji) |
+| `CLAUDE.md` | kontekst i zasady projektu dla Claude Code |
 
 Przy każdej wersji: podbić `VERSION` i dopisać `CHANGES` w `app.js` (to widzi użytkownik w „Co nowego”)
 oraz `CACHE` w `sw.js`.
